@@ -1,0 +1,363 @@
+openapi: 3.1.0
+info:
+  title: starlex.api.spec.out
+  version: '2026-12-02'
+tags:
+  - name: Data
+paths:
+  /v1/books:
+    parameters:
+      - $ref: '#/components/parameters/Version'
+    get:
+      tags: [Data]
+      summary: List cached books
+      operationId: listBooks
+      responses:
+        '200':
+          description: Cached book catalog
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookRecord'
+    put:
+      tags: [Data]
+      summary: Replace the cached book catalog
+      operationId: replaceBooks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/BookRecord'
+      responses:
+        '204':
+          description: Catalog replaced
+  /v1/sessions:
+    parameters:
+      - $ref: '#/components/parameters/Version'
+    get:
+      tags: [Data]
+      summary: List sessions
+      operationId: listSessions
+      responses:
+        '200':
+          description: Stored sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Session'
+    post:
+      tags: [Data]
+      summary: Create a session
+      operationId: createSession
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Session'
+      responses:
+        '201':
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+  /v1/sessions/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Version'
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Data]
+      summary: Read a session
+      operationId: getSession
+      responses:
+        '200':
+          description: Stored session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '404':
+          description: Session not found
+    patch:
+      tags: [Data]
+      summary: Update a session
+      operationId: updateSession
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionPatch'
+      responses:
+        '200':
+          description: Updated session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '404':
+          description: Session not found
+    delete:
+      tags: [Data]
+      summary: Delete a session
+      operationId: deleteSession
+      responses:
+        '204':
+          description: Session deleted
+        '404':
+          description: Session not found
+  /v1/meta:
+    parameters:
+      - $ref: '#/components/parameters/Version'
+    get:
+      tags: [Data]
+      summary: List metadata records
+      operationId: listMeta
+      responses:
+        '200':
+          description: Stored metadata records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Meta'
+    post:
+      tags: [Data]
+      summary: Create a metadata record
+      operationId: createMeta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Meta'
+      responses:
+        '201':
+          description: Metadata record created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Meta'
+  /v1/meta/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Version'
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags: [Data]
+      summary: Update a metadata record
+      operationId: updateMeta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MetaPatch'
+      responses:
+        '200':
+          description: Updated metadata record
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Meta'
+        '404':
+          description: Metadata record not found
+    delete:
+      tags: [Data]
+      summary: Delete a metadata record
+      operationId: deleteMeta
+      responses:
+        '204':
+          description: Metadata record deleted
+        '404':
+          description: Metadata record not found
+components:
+  parameters:
+    Version:
+      name: Starlex-Version
+      in: header
+      required: true
+      schema:
+        type: string
+        const: '2026-12-02'
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+  schemas:
+    WordId:
+      type: object
+      required:
+        - chapter
+        - block
+        - word
+      properties:
+        chapter:
+          type: integer
+        block:
+          type: integer
+        word:
+          type: integer
+    BookRecord:
+      type: object
+      required:
+        - id
+        - filename
+        - mtime_ms
+        - title
+        - author
+      properties:
+        id:
+          type: string
+        filename:
+          type: string
+        mtime_ms:
+          type: integer
+        title:
+          type: string
+        author:
+          type: string
+    SessionStatus:
+      type: string
+      enum: [active, paused]
+    Session:
+      type: object
+      required:
+        - id
+        - book_id
+        - title
+        - author
+        - device
+        - status
+        - start
+        - current
+        - chapter_title
+        - progress
+        - selected_text
+        - visible_text
+        - started_at
+        - ended_at
+        - updated_at
+      properties:
+        id:
+          type: string
+        book_id:
+          type: string
+        title:
+          type: string
+        author:
+          type: string
+        device:
+          type: [string, "null"]
+        status:
+          $ref: '#/components/schemas/SessionStatus'
+        start:
+          $ref: '#/components/schemas/WordId'
+        current:
+          $ref: '#/components/schemas/WordId'
+        chapter_title:
+          type: [string, "null"]
+        progress:
+          type: number
+        selected_text:
+          type: [string, "null"]
+        visible_text:
+          type: [string, "null"]
+        started_at:
+          type: string
+          format: date-time
+        ended_at:
+          type: [string, "null"]
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    Meta:
+      type: object
+      required:
+        - id
+        - book_id
+        - kind
+        - data
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: string
+        book_id:
+          type: string
+        kind:
+          type: string
+        start:
+          $ref: '#/components/schemas/WordId'
+        end:
+          $ref: '#/components/schemas/WordId'
+        data:
+          type: object
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    SessionPatch:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        book_id:
+          type: string
+        title:
+          type: string
+        author:
+          type: string
+        device:
+          type: [string, "null"]
+        status:
+          $ref: '#/components/schemas/SessionStatus'
+        start:
+          $ref: '#/components/schemas/WordId'
+        current:
+          $ref: '#/components/schemas/WordId'
+        chapter_title:
+          type: [string, "null"]
+        progress:
+          type: number
+        selected_text:
+          type: [string, "null"]
+        visible_text:
+          type: [string, "null"]
+        ended_at:
+          type: [string, "null"]
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    MetaPatch:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        book_id:
+          type: string
+        kind:
+          type: string
+        start:
+          $ref: '#/components/schemas/WordId'
+        end:
+          $ref: '#/components/schemas/WordId'
+        data:
+          type: object
+        updated_at:
+          type: string
+          format: date-time

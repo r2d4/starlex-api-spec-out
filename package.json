@@ -1,0 +1,9 @@
+{
+  "name": "starlex-api-spec-out",
+  "version": "1.0.0",
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": ["openapi.yaml", "CHANGELOG.md"]
+}
